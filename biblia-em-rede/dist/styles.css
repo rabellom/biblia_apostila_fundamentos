@@ -32,6 +32,8 @@
   --graph-at: #dcb278;
   --graph-nt: #a2bad1;
   --graph-note: #c5a1ba;
+  --graph-lesson: #cfb2ec;
+  --graph-handout: #87ceb6;
   --graph-root: #f6d99e;
   --serif: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --sans: Inter, 'Segoe UI', system-ui, sans-serif;
@@ -75,6 +77,8 @@
   --graph-at: #80531d;
   --graph-nt: #386186;
   --graph-note: #854c72;
+  --graph-lesson: #673991;
+  --graph-handout: #156955;
   --graph-root: #5e3b12;
 }
 
@@ -112,6 +116,8 @@
   --graph-at: #805124;
   --graph-nt: #405e76;
   --graph-note: #854e68;
+  --graph-lesson: #6e3b87;
+  --graph-handout: #246650;
   --graph-root: #5f3916;
 }
 
@@ -248,12 +254,45 @@ h1 { font: 400 clamp(3rem, 8vw, 5.15rem)/1.05 var(--serif); letter-spacing: -.05
 .graph-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; }
 .dot.at { background: var(--graph-at); }.dot.nt { background: var(--graph-nt); }.dot.note { background: var(--graph-note); }
+.dot.lesson { background: var(--graph-lesson); }
+.dot.handout { background: var(--graph-handout); }
 .graph-hint { margin-inline-start: auto; }
 .graph-list { margin-top: 19px; }
 .graph-list h2, #saved-list h2 { font: 400 1.5rem/1.2 var(--serif); margin-bottom: 10px; }
 .graph-links { display: flex; flex-wrap: wrap; gap: 7px; }
 .graph-links button, .linked-item { padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; color: var(--gold); font-size: .84rem; }
 .graph-links button:hover, .linked-item:hover { background: var(--gold-soft); }
+.study-graph-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.study-graph-query { flex: 1 1 200px; }
+.study-graph-query input { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-height: 42px; padding: 7px 10px; width: 100%; }
+.study-graph-query input[aria-invalid="true"] { border-color: var(--gold); }
+.study-graph-filter[open] { flex: 1 0 100%; }
+.study-graph-filter summary { cursor: pointer; }
+.study-graph-filter summary::after { content: '+'; font-size: 1rem; line-height: 1; }
+.study-graph-filter[open] summary::after { content: '−'; }
+.study-graph-filter-panel { display: grid; gap: 12px; padding: 13px; margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.study-graph-filter-panel fieldset { min-width: 0; padding: 4px 0 0; margin: 0; border: 0; }
+.study-graph-filter-panel legend { color: var(--muted); font-weight: 650; font-size: .85rem; }
+.study-graph-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-block: 4px; }
+.study-graph-presets .subtle-button { min-height: 34px; padding: 4px 9px; font-size: .8rem; }
+.study-graph-collection { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); column-gap: 10px; }
+.study-graph-filter-panel label { display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: .9rem; cursor: pointer; }
+.study-graph-filter-panel input { flex: none; width: 1rem; height: 1rem; margin: 0; accent-color: var(--gold); }
+@media (min-width: 750px) {
+  .study-graph-filter-panel { grid-template-columns: 1fr auto; column-gap: 22px; }
+}
+.study-graph-status { min-height: 1.4em; margin: 8px 0; color: var(--muted); }
+.study-graph-lessons { padding: 0; margin: 0; list-style: none; display: grid; gap: 8px; }
+.study-graph-lessons li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 9px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.study-graph-lessons li.matches { border-inline-start: 3px solid var(--graph-lesson); }
+.study-graph-lessons li.matches.handout { border-inline-start-color: var(--graph-handout); }
+.study-graph-lessons small { display: block; color: var(--muted); font-size: .8rem; }
+.study-graph-matches { grid-column: 1 / -1; }
+.study-graph-title { text-align: start; line-height: 1.35; font-weight: 650; min-height: 35px; }
+.study-graph-title:hover { color: var(--gold); text-decoration: underline; }
+.study-graph-lessons .subtle-button { font-size: .8rem; min-height: 34px; padding: 5px 8px; }
+.study-graph-details { margin: 14px 0; }
+.study-graph-details summary { cursor: pointer; padding: 9px 0; color: var(--gold); }
 .notebook-grid { display: grid; gap: 18px; align-items: start; }
 #notes-list, #saved-list { padding: 14px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; }
 

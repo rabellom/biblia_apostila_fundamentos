@@ -83,6 +83,16 @@ export function labelPassage(passage, short = false) {
   return `${name} ${chapter}${verse ? `:${verse}` : ''}`;
 }
 
+export function labelRange([book, firstChapter, firstVerse, lastChapter, lastVerse], short = false) {
+  if (firstVerse === 1 && lastVerse === null) {
+    const start = labelPassage(`${book}.${firstChapter}`, short);
+    return firstChapter === lastChapter ? start : `${start}–${lastChapter}`;
+  }
+  const start = labelPassage(`${book}.${firstChapter}.${firstVerse}`, short);
+  if (firstChapter !== lastChapter) return `${start}–${lastChapter}:${lastVerse}`;
+  return lastVerse === firstVerse ? start : `${start}–${lastVerse}`;
+}
+
 export function strongCode(text) {
   const match = text.trim().match(/^([HG])0*(\d{1,5})([a-z])?$/i);
   return match ? `${match[1].toUpperCase()}${Number(match[2])}${(match[3] || '').toLowerCase()}` : null;

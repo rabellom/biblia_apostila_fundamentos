@@ -10,6 +10,7 @@
 #lesson-edition { min-height: 42px; }
 #lesson-status { margin: 10px 0 0; }
 .lesson-content { margin-top: 24px; }
+.lesson-connections { margin-top: 10px; }
 .lesson-intro h2 { font-size: clamp(1.75rem, 5vw, 2.55rem); }
 .lesson-summary { font-size: 1.05rem; line-height: 1.55; text-align: justify; }
 .lesson-group { margin-top: 30px; }
@@ -18,6 +19,7 @@
 .lesson-topic small { display: block; margin-top: 2px; color: var(--muted); font-size: .75rem; }
 .lesson-passage { margin-top: 22px; }
 .lesson-passage-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; column-gap: 12px; border-top: 1px solid var(--line); margin-bottom: 7px; }
+.lesson-passage-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .lesson-passage-head h4 { font-size: .91rem; margin: 0; color: var(--gold); }
 .lesson-fallback { margin-inline-start: .55em; color: var(--muted); }
 .lesson-reader-link { min-height: 34px; color: var(--muted); padding: 0 2px; font-size: .79rem; text-decoration: underline; }

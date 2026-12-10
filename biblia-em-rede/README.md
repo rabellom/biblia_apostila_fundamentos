@@ -14,6 +14,10 @@ A **Trilha consolidada** reúne 17 lições temáticas com passagens selecionada
 
 Nas coleções de origem, os textos de cada lição aparecem sob os cabeçalhos identificados nos PDFs. Cada seção exibe as páginas correspondentes. Uma mesma passagem pode aparecer novamente quando a apostila a cita em outro tópico. Referências cujo tópico ficou indeterminado aparecem juntas ao fim da lição.
 
+Em **Grafo → Lições**, digite uma referência ou use **Ver no grafo** junto a uma passagem. Cada versículo aponta para as lições que o citam diretamente ou em intervalos. **Mapa inteiro** mostra as 139 lições de Fundamentos e as 104 de Fazendo Discípulos. O filtro permite explorar cada coleção. Em **Estudo**, use **Ver conexões da lição** para ver todos os seus textos e as lições que compartilham versículos. A referência institucional da contracapa de Fundamentos entra no mapa somente quando citada no corpo de uma lição.
+
+Use **Filtrar grafo** para combinar apostilas individuais e ligar ou desligar lições, passagens bíblicas e linhas na visualização. O versículo ou a lição em foco continua visível. Os filtros são lembrados no navegador ou no app instalado.
+
 ## APK e anotações
 
 O `Verbo.apk` é o pacote assinado para uso local no Android. O leitor, as traduções, o Strong e o grafo funcionam com os arquivos incluídos no APK. As anotações e as preferências são salvas no armazenamento do app. O app instalado e a versão do navegador têm armazenamentos próprios.

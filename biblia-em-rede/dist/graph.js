@@ -4,10 +4,26 @@ function graphPalette(canvas) {
   const style = getComputedStyle(canvas);
   const color = (key) => style.getPropertyValue(`--graph-${key}`).trim();
   return {
-    colors: { AT: color('at'), NT: color('nt'), note: color('note'), root: color('root') },
+    colors: { AT: color('at'), NT: color('nt'), note: color('note'), lesson: color('lesson'), handout: color('handout'), root: color('root') },
     center: color('center'), middle: color('middle'), edge: color('edge'),
     stars: color('stars'), line: color('line'), activeLine: color('active-line'),
   };
+}
+
+const isLesson = (type) => type === 'lesson' || type === 'handout';
+
+function wrapLabel(ctx, label, maxWidth) {
+  const lines = [];
+  let line = '';
+  for (const word of label.split(/\s+/u)) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(next).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  lines.push(line);
+  return lines;
 }
 
 export function createGraph(canvas, onSelect) {
@@ -22,6 +38,7 @@ export function createGraph(canvas, onSelect) {
   let zoom = 1;
   let hovered = '';
   let drag = null;
+  let dense = false;
   let palette = graphPalette(canvas);
 
   function project(point) {
@@ -54,24 +71,51 @@ export function createGraph(canvas, onSelect) {
     }
     projected = points.map(project).sort((a, b) => b.depth - a.depth);
     const display = new Map(projected.map((node) => [node.id, node]));
-    for (const [from, to] of edges) {
+    const base = new Path2D();
+    const highlighted = new Path2D();
+    for (const [from, to, active] of edges) {
       const a = display.get(from);
       const b = display.get(to);
       if (!a || !b) continue;
-      const highlight = hovered && (hovered === from || hovered === to);
-      ctx.strokeStyle = highlight ? palette.activeLine : palette.line;
-      ctx.lineWidth = highlight ? 1.3 : .72;
-      ctx.beginPath();
-      ctx.moveTo(a.sx, a.sy);
-      ctx.lineTo(b.sx, b.sy);
-      ctx.stroke();
+      const line = active || hovered === from || hovered === to ? highlighted : base;
+      line.moveTo(a.sx, a.sy);
+      line.lineTo(b.sx, b.sy);
     }
+    ctx.strokeStyle = palette.line;
+    ctx.lineWidth = dense ? .38 : .72;
+    ctx.globalAlpha = dense ? .36 : 1;
+    ctx.stroke(base);
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 1.65;
+    ctx.strokeStyle = palette.activeLine;
+    ctx.stroke(highlighted);
+
+    const backgroundNodes = new Map();
+    const foregroundNodes = [];
     const labels = [];
     for (const node of projected) {
-      const active = node.id === hovered;
+      const active = node.active || node.id === hovered;
+      if (node.root || active || node.weight > 2 && node.depth < .38 && !dense) labels.push(node);
+      if (dense && !node.root && !active) {
+        if (!backgroundNodes.has(node.type)) backgroundNodes.set(node.type, new Path2D());
+        const path = backgroundNodes.get(node.type);
+        const radius = (isLesson(node.type) ? 2.8 : 1.05 + node.weight * .2) * node.perspective;
+        path.moveTo(node.sx + radius, node.sy);
+        path.arc(node.sx, node.sy, radius, 0, Math.PI * 2);
+      } else foregroundNodes.push(node);
+    }
+    for (const [type, path] of backgroundNodes) {
+      ctx.fillStyle = palette.colors[type];
+      ctx.globalAlpha = isLesson(type) ? .9 : .58;
+      ctx.fill(path);
+    }
+    ctx.globalAlpha = 1;
+
+    for (const node of foregroundNodes) {
+      const active = node.active || node.id === hovered;
       const color = palette.colors[node.root ? 'root' : node.type];
-      const radius = (node.root ? 7 : active ? 5.5 : 2.6 + node.weight * .43) * node.perspective;
-      ctx.fillStyle = `${color}${node.root ? '33' : '20'}`;
+      const radius = (node.root ? 7.5 : active ? 5.8 : 2.6 + node.weight * .43) * node.perspective;
+      ctx.fillStyle = `${color}${node.root || active ? '40' : '20'}`;
       ctx.beginPath();
       ctx.arc(node.sx, node.sy, radius * 2.2, 0, Math.PI * 2);
       ctx.fill();
@@ -79,24 +123,36 @@ export function createGraph(canvas, onSelect) {
       ctx.beginPath();
       ctx.arc(node.sx, node.sy, radius, 0, Math.PI * 2);
       ctx.fill();
-      if (node.root || active || node.weight > 2 && node.depth < .38) labels.push(node);
     }
-    labels.sort((a, b) => Number(b.root || b.id === hovered) - Number(a.root || a.id === hovered));
+    const priority = (node) => node.id === hovered ? 3 : node.root ? 2 : node.active ? 1 : 0;
+    labels.sort((a, b) => priority(b) - priority(a));
     const placed = [];
     for (const node of labels) {
-      const primary = node.root || node.id === hovered;
-      const label = node.label.length > 28 ? `${node.label.slice(0, 25)}…` : node.label;
+      const primary = priority(node) >= 2;
       ctx.font = `${primary ? '600 ' : ''}${primary ? 13 : 11}px ui-monospace, Consolas, monospace`;
-      const labelWidth = ctx.measureText(label).width;
-      const x = Math.min(width - labelWidth - 8, Math.max(8, node.sx + 10));
-      const y = node.sy - 8;
-      if (!primary && placed.some(([left, top, right]) => x < right && x + labelWidth > left && Math.abs(y - top) < 15)) continue;
-      placed.push([x, y, x + labelWidth]);
+      const limit = Math.min(primary ? 275 : 172, width * (primary ? .78 : .4));
+      const lesson = isLesson(node.type);
+      const lines = lesson ? wrapLabel(ctx, node.label, limit) : [node.label.length > 28 ? `${node.label.slice(0, 25)}…` : node.label];
+      const labelWidth = Math.min(limit, Math.max(...lines.map((line) => ctx.measureText(line).width)));
+      const lineHeight = primary ? 16 : 13;
+      const labelHeight = lines.length * lineHeight;
+      const candidates = node.sx >= width / 2 ? [node.sx + 10, node.sx - labelWidth - 10] : [node.sx - labelWidth - 10, node.sx + 10];
+      const xPositions = candidates.map((x) => Math.min(width - labelWidth - 8, Math.max(8, x)));
+      const tops = lesson ? [node.sy - labelHeight / 2, node.sy - labelHeight - 10, node.sy + 11] : [node.sy - 20];
+      const choices = tops.flatMap((top) => xPositions.map((left) => [left, Math.max(3, Math.min(top, height - labelHeight - 28))]));
+      const available = choices.find(([x, y]) => !placed.some(([left, top, right, bottom]) =>
+        x < right + 4 && x + labelWidth + 4 > left && y < bottom + 4 && y + labelHeight + 4 > top));
+      if (!available && !primary) continue;
+      const [x, y] = available || choices[0];
+      placed.push([x, y, x + labelWidth, y + labelHeight]);
       ctx.strokeStyle = palette.edge;
       ctx.lineWidth = 3;
-      ctx.strokeText(label, x, y);
       ctx.fillStyle = palette.colors[node.root ? 'root' : node.type];
-      ctx.fillText(label, x, y);
+      for (const [i, line] of lines.entries()) {
+        const baseline = y + (i + 1) * lineHeight - 3;
+        ctx.strokeText(line, x, baseline, limit);
+        ctx.fillText(line, x, baseline, limit);
+      }
     }
   }
 
@@ -116,7 +172,16 @@ export function createGraph(canvas, onSelect) {
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
-    return [...projected].reverse().find((node) => Math.hypot(node.sx - x, node.sy - y) < (node.root ? 19 : 13));
+    let closest;
+    let distance = Infinity;
+    for (const node of projected) {
+      const delta = Math.hypot(node.sx - x, node.sy - y);
+      const radius = node.root ? 19 : node.active || isLesson(node.type) || !dense ? 13 : 6;
+      if (delta > radius) continue;
+      const score = delta / radius;
+      if (score < distance) { closest = node; distance = score; }
+    }
+    return closest;
   }
 
   function changeZoom(factor) {
@@ -158,10 +223,15 @@ export function createGraph(canvas, onSelect) {
     changeZoom,
     refreshTheme() { palette = graphPalette(canvas); draw(); },
     reset() { yaw = -.32; pitch = .23; zoom = 1; draw(); },
-    set(nodes, links) {
+    set(nodes, links, { dense: compact = false } = {}) {
+      dense = compact;
       const grouped = {};
       points = nodes.map((node) => {
         if (node.root) return { ...node, x: 0, y: 0, z: 0 };
+        if (node.position) {
+          const [x, y, z] = node.position;
+          return { ...node, x, y, z };
+        }
         const index = grouped[node.type] = (grouped[node.type] || 0) + 1;
         const cluster = { AT: [-.46, -.31, .12], NT: [.45, .09, -.17], note: [-.17, .51, .1] }[node.type];
         const distance = .16 + Math.min(.69, Math.sqrt(index / 36) * .72);

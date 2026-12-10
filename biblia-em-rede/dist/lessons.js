@@ -1,16 +1,7 @@
-import { editions, labelPassage, readData } from './scripture.js';
+import { editions, labelRange, readData } from './scripture.js';
 import { element, passageReading } from './reader.js';
 
 const preferenceKey = 'verbo-study-lesson';
-
-function labelRange([book, startChapter, startVerse, endChapter, endVerse]) {
-  if (startVerse === 1 && endVerse === null) {
-    return labelPassage(`${book}.${startChapter}`) + (endChapter === startChapter ? '' : `–${endChapter}`);
-  }
-  const start = labelPassage(`${book}.${startChapter}.${startVerse}`);
-  if (startChapter !== endChapter) return `${start}–${endChapter}:${endVerse}`;
-  return endVerse === startVerse ? start : `${start}–${endVerse}`;
-}
 
 export function createLessons({ getEdition }) {
   const collection = document.getElementById('lesson-collection');
@@ -55,7 +46,14 @@ export function createLessons({ getEdition }) {
         link.dataset.passage = `${book}.${chapter}.${verse}`;
         link.setAttribute('aria-label', `Abrir ${title} no leitor`);
         const header = element('header', 'lesson-passage-head');
-        header.append(heading, link);
+        const controls = element('div', 'lesson-passage-actions');
+        const graph = element('button', 'lesson-reader-link', 'Ver no grafo');
+        graph.type = 'button';
+        graph.dataset.studyGraphReference = title;
+        graph.setAttribute('aria-label', `Ver ${title} no grafo de lições`);
+        controls.append(graph);
+        controls.append(link);
+        header.append(heading, controls);
         section.append(header);
         const scripture = element('div', 'bible-text');
         let sourceEdition = edition;
@@ -97,6 +95,10 @@ export function createLessons({ getEdition }) {
     header.append(element('h2', '', lesson.title));
     if (lesson.source) header.append(element('p', 'micro lesson-source', lesson.source));
     if (lesson.summary) header.append(element('p', 'lesson-summary', lesson.summary));
+    const connections = element('button', 'subtle-button lesson-connections', 'Ver conexões da lição');
+    connections.type = 'button';
+    connections.dataset.studyGraphLesson = lesson.id;
+    header.append(connections);
     content.replaceChildren(header, ...groups);
     if (failed) {
       const retry = element('button', 'subtle-button', 'Recarregar passagens');
@@ -111,7 +113,7 @@ export function createLessons({ getEdition }) {
   choice.addEventListener('change', render);
 
   return {
-    async open() {
+    async open(lessonId) {
       if (!catalog) {
         status.textContent = 'Carregando lições…';
         try {
@@ -127,6 +129,11 @@ export function createLessons({ getEdition }) {
           status.textContent = 'Não foi possível carregar o catálogo. Abra Estudo novamente para tentar de novo.';
           return;
         }
+      }
+      const target = lessonId && catalog.lessons.find(({ id }) => id === lessonId);
+      if (target) {
+        collection.value = target.collection;
+        listLessons(target.id);
       }
       await render();
     },

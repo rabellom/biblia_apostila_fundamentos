@@ -51,6 +51,7 @@
             <button type="button" aria-pressed="false" data-study="notes"><span data-icon="notes"></span> Notas</button>
           </div>
           <div id="study-content" aria-live="polite"></div>
+          <button class="panel-link" type="button" data-action="study-graph"><span data-icon="graph"></span> Ver lições no grafo</button>
         </div>
       </aside>
       <button type="button" id="study-open" class="study-fab"><span data-icon="strong"></span><span id="study-fab-label">Estudar João 1:1</span></button>
@@ -72,8 +73,35 @@
       <article id="lesson-content" class="lesson-content" aria-label="Lição de estudo"></article>
     </section>
     <section class="graph-view" id="grafo" aria-labelledby="graph-title" hidden>
-      <div class="graph-head"><div><div class="kicker">CONEXÕES</div><h1 id="graph-title">Grafo de estudo</h1><button type="button" class="graph-focus" id="graph-focus"></button></div><div class="graph-modes" role="group" aria-label="Visão do grafo"><button type="button" data-graph-mode="passage" aria-pressed="true">Versículo</button><button type="button" data-graph-mode="notebook" aria-pressed="false">Meu caderno</button></div></div>
-      <div class="graph-frame"><canvas id="graph-canvas" aria-label="Grafo interativo. A lista de conexões está logo abaixo."></canvas><div class="graph-toolbar"><button class="icon-button" id="zoom-in" type="button" aria-label="Ampliar"><span data-icon="plus"></span></button><button class="icon-button" id="zoom-out" type="button" aria-label="Reduzir"><span data-icon="minus"></span></button><button class="icon-button" id="reset-graph" type="button" aria-label="Restaurar vista"><span data-icon="focus"></span></button></div><div class="graph-legend"><span><i class="dot at"></i> Antigo</span><span><i class="dot nt"></i> Novo</span><span><i class="dot note"></i> Nota</span><span class="graph-hint">Arraste para girar</span></div></div>
+      <div class="graph-head"><div><div class="kicker">CONEXÕES</div><h1 id="graph-title">Grafo de estudo</h1><button type="button" class="graph-focus" id="graph-focus"></button></div><div class="graph-modes" role="group" aria-label="Visão do grafo"><button type="button" data-graph-mode="lessons" aria-pressed="true">Lições</button><button type="button" data-graph-mode="passage" aria-pressed="false">Versículo</button><button type="button" data-graph-mode="notebook" aria-pressed="false">Meu caderno</button></div></div>
+      <form class="study-graph-controls" id="study-graph-controls" hidden>
+        <label class="study-graph-query" for="study-graph-query"><span class="sr-only">Referência bíblica</span><input id="study-graph-query" type="search" placeholder="João 3:16 ou Atos 2:37–38" autocomplete="off" required></label>
+        <button type="submit" class="primary-button">Localizar texto</button>
+        <button type="button" class="subtle-button" id="study-graph-all">Mapa inteiro</button>
+        <button type="button" class="subtle-button" id="study-graph-reader" hidden>Abrir no leitor</button>
+        <details class="study-graph-filter" id="study-graph-filter">
+          <summary class="subtle-button">Filtrar grafo</summary>
+          <div class="study-graph-filter-panel">
+            <fieldset>
+              <legend>Coleções</legend>
+              <div class="study-graph-presets">
+                <button type="button" class="subtle-button" data-collection-preset="all">Todas</button>
+                <button type="button" class="subtle-button" data-collection-preset="fundamentos">Só Fundamentos</button>
+                <button type="button" class="subtle-button" data-collection-preset="apostilas">Só Fazendo Discípulos</button>
+              </div>
+              <div class="study-graph-collection" id="study-graph-collection"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Mostrar no mapa</legend>
+              <label><input type="checkbox" name="lessons" checked> Lições</label>
+              <label><input type="checkbox" name="passages" checked> Passagens bíblicas</label>
+              <label><input type="checkbox" name="links" checked> Linhas de conexão</label>
+            </fieldset>
+          </div>
+        </details>
+      </form>
+      <p class="study-graph-status micro" id="study-graph-status" role="status" hidden></p>
+      <div class="graph-frame"><canvas id="graph-canvas" aria-label="Grafo interativo. A lista de conexões está logo abaixo."></canvas><div class="graph-toolbar"><button class="icon-button" id="zoom-in" type="button" aria-label="Ampliar"><span data-icon="plus"></span></button><button class="icon-button" id="zoom-out" type="button" aria-label="Reduzir"><span data-icon="minus"></span></button><button class="icon-button" id="reset-graph" type="button" aria-label="Restaurar vista"><span data-icon="focus"></span></button></div><div class="graph-legend"><span><i class="dot at"></i> Antigo</span><span><i class="dot nt"></i> Novo</span><span id="graph-lesson-key"><i class="dot lesson"></i> Fundamentos</span><span id="graph-handout-key"><i class="dot handout"></i> Fazendo Discípulos</span><span id="graph-note-key" hidden><i class="dot note"></i> Nota</span><span class="graph-hint">Arraste para girar</span></div></div>
       <div class="graph-list" id="graph-list"></div>
     </section>
     <section class="notebook-view" id="notas" aria-labelledby="notes-title" hidden>

@@ -4,6 +4,7 @@ import { appendJesusWords, element, showReading, wordsGrid } from './reader.js';
 import { createReadingTime } from './reading-time.js';
 import { renderIcons } from './icons.js';
 import { createGraph } from './graph.js';
+import { createStudyGraphView } from './study-graph-view.js';
 import { baseStrong, getLexicon, getOriginal, originalEdition } from './strong.js';
 import { wordCorrespondence, wordFromRange } from './word-alignment.js';
 import { createInkEditor } from './ink-editor.js';
@@ -11,7 +12,7 @@ import { createLessons } from './lessons.js';
 
 const $ = (id) => document.getElementById(id);
 const notebook = readNotebook();
-const state = { view: 'leitura', study: 'strong', graph: 'passage', editing: null, word: null, match: null };
+const state = { view: 'leitura', study: 'strong', graph: 'lessons', editing: null, word: null, match: null };
 const preferences = { numbers: true, headings: true, original: false, wholeBook: false, size: 23, theme: 'dark', jesusColor: null };
 try { Object.assign(preferences, JSON.parse(localStorage.getItem('biblia-em-rede-reading') || '{}')); } catch {}
 const mobile = matchMedia('(max-width: 919px)');
@@ -114,7 +115,7 @@ function closeStudy(restoreFocus = false) {
   if (restoreFocus && mobile.matches) $('study-open').focus({ preventScroll: true });
 }
 
-function setView(view) {
+function setView(view, { lesson } = {}) {
   const views = ['leitura', 'estudo', 'grafo', 'notas'];
   if (!views.includes(view)) return;
   const changed = state.view !== view;
@@ -131,7 +132,7 @@ function setView(view) {
   }
   if (view === 'grafo') renderGraph();
   if (view === 'notas') renderNotebook();
-  if (view === 'estudo') lessons.open();
+  if (view === 'estudo') lessons.open(lesson);
   if (view === 'leitura') readingTime.refresh();
 }
 
@@ -253,6 +254,7 @@ async function navigate(passage, { fromVerse = false, study = false, word = null
   setWord(word);
   if (word) state.study = 'strong';
   notebook.passage = id;
+  studyGraphView.followReader();
   persist();
   setView('leitura');
   await renderChapter({ scroll: !fromVerse });
@@ -603,11 +605,20 @@ function verseNode(id, weight = 1, root = false) {
 function noteNode(note) { return { id: note.id, type: 'note', label: note.title, weight: 3 }; }
 
 function selectGraphNode(node) {
-  if (node.type === 'note') editNote(node.id);
+  if (state.graph === 'lessons') studyGraphView.selectNode(node);
+  else if (node.type === 'note') editNote(node.id);
   else navigate(node.id);
 }
 
 const graph = createGraph($('graph-canvas'), selectGraphNode);
+const studyGraphView = createStudyGraphView({ graph, repaint: renderGraph });
+
+function openStudyGraph() {
+  state.graph = 'lessons';
+  graph.reset();
+  setView('grafo');
+  window.scrollTo(0, 0);
+}
 
 async function renderGraph() {
   const request = ++graphRequest;
@@ -616,11 +627,21 @@ async function renderGraph() {
   const list = $('graph-list');
   const nodes = new Map();
   const edges = [];
+  const inStudyGraph = state.graph === 'lessons';
+  const isCurrent = () => request === graphRequest && state.view === 'grafo';
   list.replaceChildren(message('Carregando conexões…'));
   for (const mode of document.querySelectorAll('[data-graph-mode]')) mode.setAttribute('aria-pressed', String(mode.dataset.graphMode === state.graph));
   focus.hidden = state.graph !== 'passage';
   focus.textContent = labelPassage(passage);
+  studyGraphView.show(inStudyGraph);
+  $('graph-lesson-key').hidden = !inStudyGraph;
+  $('graph-handout-key').hidden = !inStudyGraph;
+  $('graph-note-key').hidden = inStudyGraph;
   try {
+    if (inStudyGraph) {
+      await studyGraphView.render(passage, isCurrent);
+      return;
+    }
     if (state.graph === 'passage') {
       nodes.set(passage, verseNode(passage, 5, true));
       const refs = await getRefs(passage);
@@ -663,7 +684,10 @@ async function renderGraph() {
     if (nodes.size) list.replaceChildren(element('h2', '', state.graph === 'passage' ? 'Passagens e notas' : 'Itens do caderno'), accessible);
     else list.replaceChildren(message('Crie notas, salve versículos ou use [[links]] para povoar seu grafo.'), button('Abrir caderno', 'subtle-button', 'view', 'notas'));
   } catch {
-    if (request === graphRequest) list.replaceChildren(message('Não foi possível carregar as conexões.'));
+    if (isCurrent()) {
+      $('study-graph-status').textContent = '';
+      list.replaceChildren(message('Não foi possível carregar as conexões.'), button('Tentar de novo', 'subtle-button', 'graphMode', state.graph));
+    }
   }
 }
 
@@ -673,6 +697,7 @@ const actions = {
   'retry-study': () => renderStudy(),
   'verse-note': () => editNote(null, notebook.passage),
   'passage-graph': () => { state.graph = 'passage'; setView('grafo'); },
+  'study-graph': () => { studyGraphView.followReader(); openStudyGraph(); },
 };
 
 document.addEventListener('click', (event) => {
@@ -686,6 +711,9 @@ document.addEventListener('click', (event) => {
   else if (data.study) { state.study = data.study; renderStudy(); }
   else if (data.moreRefs) renderStudy(Number(data.moreRefs));
   else if (data.graphMode) { state.graph = data.graphMode; graph.reset(); renderGraph(); }
+  else if (data.studyGraphReference) { studyGraphView.chooseReference(data.studyGraphReference); openStudyGraph(); }
+  else if (data.studyGraphLesson) { studyGraphView.chooseLesson(data.studyGraphLesson); openStudyGraph(); }
+  else if (data.openLesson) setView('estudo', { lesson: data.openLesson });
   else if (data.passage) navigate(data.passage);
   else if (data.verse && $('chapter').contains(trigger) && !window.getSelection()?.toString()) {
     const point = event.detail > 0 ? document.caretPositionFromPoint?.(event.clientX, event.clientY) : null;
@@ -819,5 +847,5 @@ $('delete-note').addEventListener('click', () => {
 renderIcons();
 applyPreferences();
 applyAppearance();
-if (location.hash === '#estudo') setView('estudo');
+if (['#estudo', '#grafo'].includes(location.hash)) setView(location.hash.slice(1));
 renderChapter({ scroll: state.view === 'leitura' && preferences.wholeBook });
