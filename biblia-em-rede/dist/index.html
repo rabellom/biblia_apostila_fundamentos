@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#171716">
+  <meta name="description" content="Bíblia em português, palavras originais com Strong, referências cruzadas e notas conectadas.">
+  <title>Verbo · Bíblia de estudo</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="ink.css">
+  <link rel="stylesheet" href="lessons.css">
+</head>
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <header class="app-bar">
+    <a class="brand" href="#leitura" data-view="leitura" aria-label="Verbo, leitura"><span class="brand-mark" data-icon="logo"></span><span>Verbo</span></a>
+    <nav class="navigation" aria-label="Navegação principal">
+      <button type="button" data-view="leitura" aria-current="page"><span data-icon="book"></span> Leitura</button>
+      <button type="button" data-view="estudo"><span data-icon="strong"></span> Estudo</button>
+      <button type="button" data-view="grafo"><span data-icon="graph"></span> Grafo</button>
+      <button type="button" data-view="notas"><span data-icon="notes"></span> Notas</button>
+    </nav>
+    <div class="bar-tools">
+      <button type="button" class="icon-button search-button" id="search-open" aria-label="Buscar" title="Buscar (Ctrl+K)"><span data-icon="search"></span><span class="desktop-label">Buscar</span><kbd>Ctrl K</kbd></button>
+      <button type="button" class="icon-button" id="ink-open" aria-label="Anotar com caneta" title="Anotar com caneta"><span data-icon="pen"></span></button>
+      <button type="button" class="icon-button" id="settings-open" aria-label="Ajustes de leitura" title="Ajustes de leitura"><span class="type-icon">Aa</span></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="reading-grid" id="leitura">
+      <section class="reader" aria-labelledby="chapter-title">
+        <div class="reader-controls">
+          <div class="reader-pills">
+            <button id="book-open" type="button"><span data-icon="book"></span><span id="passage-label">João 1</span><span data-icon="down"></span></button>
+            <button class="version-picker" id="edition" type="button" aria-haspopup="dialog" aria-label="Tradução atual: Bíblia Livre"><span id="edition-label">BLIVRE</span><span data-icon="down"></span></button>
+          </div>
+          <div class="chapter-nav"><button type="button" class="icon-button" id="previous" aria-label="Capítulo anterior" title="Capítulo anterior"><span data-icon="left"></span></button><button type="button" class="icon-button" id="next" aria-label="Próximo capítulo" title="Próximo capítulo"><span data-icon="right"></span></button></div>
+        </div>
+        <div class="chapter-head"><div class="kicker" id="testament">NOVO TESTAMENTO</div><h1 id="chapter-title">João 1</h1></div>
+        <article id="chapter" class="bible-text" aria-label="Texto bíblico" aria-busy="true"><p class="load-message">Carregando o capítulo…</p></article>
+        <div class="end-of-chapter"><button type="button" class="subtle-button" id="next-bottom"><span id="next-bottom-label">Próximo capítulo</span><span data-icon="right"></span></button></div>
+        <footer class="reader-footer"><button type="button" id="sources-open">Fontes e edições</button></footer>
+      </section>
+      <aside class="study" id="study" aria-labelledby="study-title">
+        <div class="study-inner">
+          <div class="study-top"><div><div class="kicker">EM ESTUDO</div><h2 id="study-title">João 1:1</h2></div><div class="study-actions"><button type="button" class="icon-button" id="bookmark" aria-label="Salvar versículo" title="Salvar versículo"><span data-icon="bookmark"></span></button><button type="button" class="icon-button mobile-close" id="study-close" aria-label="Fechar estudo"><span data-icon="close"></span></button></div></div>
+          <p class="verse-excerpt" id="active-text"></p>
+          <div class="study-tabs" role="group" aria-label="Ferramentas do versículo">
+            <button type="button" aria-pressed="true" data-study="strong"><span data-icon="strong"></span> Strong</button>
+            <button type="button" aria-pressed="false" data-study="refs"><span data-icon="link"></span> Referências</button>
+            <button type="button" aria-pressed="false" data-study="notes"><span data-icon="notes"></span> Notas</button>
+          </div>
+          <div id="study-content" aria-live="polite"></div>
+        </div>
+      </aside>
+      <button type="button" id="study-open" class="study-fab"><span data-icon="strong"></span><span id="study-fab-label">Estudar João 1:1</span></button>
+      <div class="reading-progress" id="reading-progress" role="region" aria-label="Tempo restante estimado" hidden>
+        <span><strong id="chapter-time"></strong> no capítulo</span><span><strong id="book-time"></strong> no livro</span>
+      </div>
+    </div>
+    <section class="lessons-view" id="estudo" aria-labelledby="lessons-title" hidden>
+      <header class="lessons-head">
+        <div><h1 id="lessons-title">Estudo</h1><p>Leia as passagens de cada lição em sequência.</p></div>
+        <a href="comparativo-estudos.html" class="subtle-button">Comparar coleções</a>
+      </header>
+      <div class="lessons-controls">
+        <label>Coleção <select id="lesson-collection"></select></label>
+        <label>Lição <select id="lesson-choice"></select></label>
+        <button type="button" id="lesson-edition" class="subtle-button" aria-haspopup="dialog" aria-label="Tradução do estudo">BLIVRE</button>
+      </div>
+      <p class="micro" id="lesson-status" role="status"></p>
+      <article id="lesson-content" class="lesson-content" aria-label="Lição de estudo"></article>
+    </section>
+    <section class="graph-view" id="grafo" aria-labelledby="graph-title" hidden>
+      <div class="graph-head"><div><div class="kicker">CONEXÕES</div><h1 id="graph-title">Grafo de estudo</h1><button type="button" class="graph-focus" id="graph-focus"></button></div><div class="graph-modes" role="group" aria-label="Visão do grafo"><button type="button" data-graph-mode="passage" aria-pressed="true">Versículo</button><button type="button" data-graph-mode="notebook" aria-pressed="false">Meu caderno</button></div></div>
+      <div class="graph-frame"><canvas id="graph-canvas" aria-label="Grafo interativo. A lista de conexões está logo abaixo."></canvas><div class="graph-toolbar"><button class="icon-button" id="zoom-in" type="button" aria-label="Ampliar"><span data-icon="plus"></span></button><button class="icon-button" id="zoom-out" type="button" aria-label="Reduzir"><span data-icon="minus"></span></button><button class="icon-button" id="reset-graph" type="button" aria-label="Restaurar vista"><span data-icon="focus"></span></button></div><div class="graph-legend"><span><i class="dot at"></i> Antigo</span><span><i class="dot nt"></i> Novo</span><span><i class="dot note"></i> Nota</span><span class="graph-hint">Arraste para girar</span></div></div>
+      <div class="graph-list" id="graph-list"></div>
+    </section>
+    <section class="notebook-view" id="notas" aria-labelledby="notes-title" hidden>
+      <div class="notebook-head"><div><div class="kicker">CADERNO PESSOAL</div><h1 id="notes-title">Minhas notas</h1></div><button class="primary-button" type="button" id="new-note"><span data-icon="plus"></span> Nova nota</button></div>
+      <div class="notebook-grid"><div id="notes-list"></div><aside id="saved-list"></aside></div>
+    </section>
+  </main>
+  <dialog id="finder" aria-labelledby="finder-title"><div class="dialog-head"><h2 id="finder-title">Buscar</h2><button class="icon-button" type="button" data-close aria-label="Fechar"><span data-icon="close"></span></button></div><label class="search-field"><span data-icon="search"></span><input id="query" type="search" autocomplete="off" placeholder="João 1:1, luz, G3056…" aria-label="Passagem, palavra ou código Strong"></label><div class="dialog-body" id="search-results" aria-live="polite"></div></dialog>
+  <dialog id="book-picker" aria-labelledby="books-title"><div class="dialog-head"><h2 id="books-title">Livros da Bíblia</h2><button class="icon-button" type="button" data-close aria-label="Fechar"><span data-icon="close"></span></button></div><div class="dialog-body" id="book-content"></div></dialog>
+  <dialog id="edition-picker" aria-labelledby="editions-title"><div class="dialog-head"><h2 id="editions-title">Traduções da Bíblia</h2><button class="icon-button" type="button" data-close aria-label="Fechar"><span data-icon="close"></span></button></div><div class="dialog-body" id="edition-content"></div></dialog>
+  <dialog id="ink-editor" aria-labelledby="ink-title">
+    <div class="ink-shell">
+      <header class="ink-header">
+        <div><h2 id="ink-title">Anotações</h2><p id="ink-status" role="status"></p></div>
+        <div class="ink-actions">
+          <button type="button" class="icon-button" id="ink-undo" aria-label="Desfazer" title="Desfazer"><span data-icon="undo"></span></button>
+          <button type="button" class="icon-button" id="ink-redo" aria-label="Refazer" title="Refazer"><span data-icon="redo"></span></button>
+          <button type="button" class="icon-button" id="ink-close" aria-label="Fechar anotações" title="Fechar anotações"><span data-icon="close"></span></button>
+        </div>
+      </header>
+      <div class="ink-controls">
+        <div class="ink-row">
+          <label class="ink-unit">Ferramenta <select id="ink-tool">
+            <option value="ballpoint">Esferográfica</option><option value="pencil">Lápis de cor</option>
+            <option value="ink">Nanquim</option><option value="brush">Pincel</option>
+            <option value="marker">Marca-texto livre</option><option value="text">Marca-texto no texto</option>
+            <option value="erase">Borracha</option><option value="move">Mover página</option>
+          </select></label>
+          <label class="ink-unit ink-color">Cor <input type="color" id="ink-color" value="#285b99"></label>
+          <button type="button" class="subtle-button" id="ink-move" aria-pressed="false">Mover</button>
+        </div>
+        <div class="ink-row ink-sliders">
+          <label class="ink-unit">Espessura <output id="ink-width-value" for="ink-width">2 px</output><input type="range" id="ink-width" min=".5" max="30" step=".5" value="2"></label>
+          <label class="ink-unit">Opacidade <output id="ink-opacity-value" for="ink-opacity">92%</output><input type="range" id="ink-opacity" min="8" max="100" value="92"></label>
+        </div>
+        <div class="ink-row ink-page-tools">
+          <label class="ink-unit">Largura <select id="ink-format"><option id="ink-width-auto" value="360">Tela</option><option value="360">Compacta</option><option value="510">Média</option><option value="660">Ampla</option></select></label>
+          <button type="button" class="subtle-button" id="ink-lock">Travar layout</button>
+          <label class="ink-pen-mode"><input type="checkbox" id="ink-only-pen"> Só caneta</label>
+        </div>
+      </div>
+      <div class="ink-workspace">
+        <div id="ink-viewport" data-tool="ballpoint"><div id="ink-space"><section id="ink-paper"><article class="bible-text" id="ink-text" aria-label="Papel de anotações"></article></section></div></div>
+        <canvas id="ink-canvas" aria-hidden="true"></canvas>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="dialog-head"><h2 id="settings-title">Ajustes de leitura</h2><button class="icon-button" type="button" data-close aria-label="Fechar"><span data-icon="close"></span></button></div>
+    <div class="dialog-body settings-body">
+      <fieldset class="theme-field"><legend>Tema</legend><div class="theme-options">
+        <label><input type="radio" name="reader-theme" value="light"><span class="theme-swatch light" aria-hidden="true">Aa</span><span>Claro</span></label>
+        <label><input type="radio" name="reader-theme" value="sepia"><span class="theme-swatch sepia" aria-hidden="true">Aa</span><span>Sépia</span></label>
+        <label><input type="radio" name="reader-theme" value="dark" checked><span class="theme-swatch dark" aria-hidden="true">Aa</span><span>Escuro</span></label>
+      </div></fieldset>
+      <div class="setting speech-setting"><label for="jesus-color">Cor das palavras de Jesus</label><div class="color-controls"><button type="button" class="subtle-button" id="reset-jesus-color" hidden>Restaurar vermelho</button><input type="color" id="jesus-color" value="#ff897e"></div></div>
+      <label class="setting">Livro inteiro<input type="checkbox" id="whole-book"></label>
+      <label class="setting">Números dos versículos<input type="checkbox" id="show-numbers" checked></label>
+      <label class="setting">Subtítulos<input type="checkbox" id="show-headings" checked></label>
+      <label class="setting">Palavras originais no texto<input type="checkbox" id="show-original"></label>
+      <label class="setting">Tamanho do texto<input type="range" id="font-size" min="18" max="34" step="1" value="23"></label>
+    </div>
+  </dialog>
+  <dialog id="lexicon" aria-labelledby="lexicon-title"><div class="dialog-head"><h2 id="lexicon-title">Dicionário Strong</h2><button class="icon-button" type="button" data-close aria-label="Fechar"><span data-icon="close"></span></button></div><div class="dialog-body" id="lexicon-content" aria-live="polite"></div></dialog>
+  <dialog id="note-editor" aria-labelledby="note-title"><form id="note-form"><div class="dialog-head"><h2 id="note-title">Nova nota</h2><button class="icon-button" type="button" data-close aria-label="Fechar"><span data-icon="close"></span></button></div><div class="dialog-body note-fields"><div id="note-passage"></div><label>Título<input id="note-name" required maxlength="100" placeholder="Dê um título à nota"></label><label>Anotação<textarea id="note-body" rows="7" placeholder="Conecte ideias com [[João 1:1]] ou [[Título de outra nota]]."></textarea></label><div id="note-links"></div><p class="inline-error" id="note-error" role="alert" hidden></p></div><div class="dialog-footer"><button type="button" class="subtle-button danger" id="delete-note" hidden>Excluir nota</button><button type="submit" class="primary-button">Salvar nota</button></div></form></dialog>
+  <dialog id="sources" aria-labelledby="sources-title"><div class="dialog-head"><h2 id="sources-title">Fontes e edições</h2><button class="icon-button" type="button" data-close aria-label="Fechar"><span data-icon="close"></span></button></div><div class="dialog-body sources-body"><p>Almeida Revista e Atualizada (1993), Almeida Revista e Corrigida e Nova Almeida Atualizada (2017) © Sociedade Bíblica do Brasil. Os arquivos de <a href="https://github.com/damarals/biblias" target="_blank" rel="noopener">damarals/biblias</a> ficam na instalação local.</p><p><a href="https://github.com/damarals/biblias/tree/main/data/canonical/ALM1911" target="_blank" rel="noopener">Almeida 1911</a>, edição histórica em domínio público.</p><p><a href="https://ebible.org/details.php?id=porbr2018" target="_blank" rel="noopener">Bíblia Livre (BLIVRE)</a> © 2018 Diego Santos, Mario Sérgio e Marco Teles, <a href="https://sites.google.com/site/biblialivre/" target="_blank" rel="noopener">projeto Bíblia Livre</a>. Licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="noopener">CC BY 4.0</a>.</p><p><a href="https://ebible.org/details.php?id=porbrbsl" target="_blank" rel="noopener">Bíblia Portuguesa Mundial (BPM)</a>, domínio público.</p><p><a href="https://ebible.org/details.php?id=poronbv" target="_blank" rel="noopener">Biblica® Open Nova Bíblia Viva™</a>. Copyright © 2007, 2010 by Biblica, Inc. “Biblica” é uma marca registrada na Oficina de Patentes e Marcas dos Estados Unidos por Biblica, Inc. Usado com permissão. A obra original está disponível em <a href="https://www.biblica.com/" target="_blank" rel="noopener">biblica.com</a> e <a href="https://open.bible/" target="_blank" rel="noopener">open.bible</a>. Edição disponível sob <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p><p><a href="https://ebible.org/details.php?id=porblt" target="_blank" rel="noopener">Bíblia Livre Para Todos</a> © 2022 Free Bible Ministry, Inc., e <a href="https://ebible.org/details.php?id=portft" target="_blank" rel="noopener">Tradução para Tradutores</a> © 2018 Ellis W. Deibler, Jr. Ambas disponíveis sob <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p><p>A apresentação adapta a tipografia e a organização visual de diálogos, citações e poemas. As adaptações das edições CC BY-SA seguem a mesma licença.</p><p><a href="https://github.com/STEPBible/STEPBible-Data" target="_blank" rel="noopener">STEPBible.org</a>, dados de hebraico, aramaico, grego e léxicos Strong sob <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. As glosas da fonte estão em inglês. A numeração pode variar conforme a edição.</p><p><a href="https://openbible.info/labs/cross-references/" target="_blank" rel="noopener">OpenBible.info</a>, referências cruzadas com licença <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY</a>.</p></div></dialog>
+  <div role="status" id="toast" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

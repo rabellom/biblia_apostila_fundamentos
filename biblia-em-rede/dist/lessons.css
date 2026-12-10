@@ -1,0 +1,28 @@
+.lessons-view { max-width: 850px; margin-inline: auto; padding: 24px clamp(16px, 5vw, 52px) 92px; }
+.lessons-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+.lessons-head h1, .lesson-intro h2 { font-family: var(--serif); font-weight: 400; line-height: 1.14; margin: 0; }
+.lessons-head h1 { font-size: clamp(2rem, 6vw, 3rem); }
+.lessons-head p, .lesson-source { color: var(--muted); margin: 5px 0 0; }
+.lessons-controls { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 10px; }
+.lessons-controls label:first-child { grid-column: 1 / -1; }
+.lessons-controls label { display: grid; gap: 5px; font-size: .82rem; color: var(--muted); }
+.lessons-controls select { min-width: 0; width: 100%; min-height: 42px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); color: var(--text); font: inherit; font-size: 1rem; }
+#lesson-edition { min-height: 42px; }
+#lesson-status { margin: 10px 0 0; }
+.lesson-content { margin-top: 24px; }
+.lesson-intro h2 { font-size: clamp(1.75rem, 5vw, 2.55rem); }
+.lesson-summary { font-size: 1.05rem; line-height: 1.55; text-align: justify; }
+.lesson-group { margin-top: 30px; }
+.lesson-topic { border-inline-start: 2px solid var(--accent-line); padding: 5px 0 5px 11px; }
+.lesson-topic h3 { margin: 0; font-size: 1.08rem; line-height: 1.35; }
+.lesson-topic small { display: block; margin-top: 2px; color: var(--muted); font-size: .75rem; }
+.lesson-passage { margin-top: 22px; }
+.lesson-passage-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; column-gap: 12px; border-top: 1px solid var(--line); margin-bottom: 7px; }
+.lesson-passage-head h4 { font-size: .91rem; margin: 0; color: var(--gold); }
+.lesson-fallback { margin-inline-start: .55em; color: var(--muted); }
+.lesson-reader-link { min-height: 34px; color: var(--muted); padding: 0 2px; font-size: .79rem; text-decoration: underline; }
+.lesson-passage .verse { cursor: text; }
+@media (min-width: 640px) {
+  .lessons-controls { grid-template-columns: minmax(0,.85fr) minmax(0,1.5fr) auto; }
+  .lessons-controls label:first-child { grid-column: auto; }
+}
