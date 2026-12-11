@@ -1,6 +1,7 @@
 param(
     [string]$ToolRoot = (Join-Path $PSScriptRoot '../biblia-fontes/android-build'),
-    [string]$Output = (Join-Path $PSScriptRoot 'Verbo.apk')
+    [string]$Output,
+    [switch]$PublicRelease
 )
 
 $ErrorActionPreference = 'Stop'
@@ -11,6 +12,9 @@ $jdk = Get-ChildItem -Directory -LiteralPath (Join-Path $ToolRoot 'jdk') | Selec
 $tools = Get-ChildItem -Directory -LiteralPath (Join-Path $ToolRoot 'build-tools-35') | Select-Object -First 1
 $platform = Get-ChildItem -Directory -LiteralPath (Join-Path $ToolRoot 'platform-35') | Select-Object -First 1
 $androidJar = Join-Path $platform.FullName 'android.jar'
+if (!$Output) {
+    $Output = if ($PublicRelease) { Join-Path $ToolRoot 'Verbo-GitHub.apk' } else { Join-Path $project 'Verbo.apk' }
+}
 $outputFile = [System.IO.Path]::GetFullPath($Output)
 
 function Invoke-BuildTool([string]$Executable, [string[]]$ToolArguments) {
@@ -24,12 +28,22 @@ $dex = Join-Path $staging 'dex'
 $assets = Join-Path $staging 'assets'
 New-Item -ItemType Directory -Path $staging,$classes,$dex,$assets | Out-Null
 Copy-Item -Path (Join-Path $project 'dist/*') -Destination $assets -Recurse
+$manifestPath = Join-Path $android 'AndroidManifest.xml'
 $local = Join-Path $project '../biblia-fontes/local-editions'
-if (Test-Path -LiteralPath $local) {
+if ($PublicRelease) {
+    [xml]$manifest = Get-Content -Raw -LiteralPath $manifestPath
+    $manifest.DocumentElement.SetAttribute('package', 'com.verbo.biblia.aberto')
+    $manifest.manifest.application.SetAttribute('label', 'http://schemas.android.com/apk/res/android', 'Verbo (GitHub)')
+    $manifestPath = Join-Path $staging 'AndroidManifest.xml'
+    $manifest.Save($manifestPath)
+} elseif (Test-Path -LiteralPath $local) {
     foreach ($entry in 'ara','arc','naa','alignment','index','search') {
         $source = Join-Path $local $entry
         if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination (Join-Path $assets 'data') -Recurse -Force }
     }
+    $startPage = Join-Path $assets 'index.html'
+    $html = [System.IO.File]::ReadAllText($startPage)
+    [System.IO.File]::WriteAllText($startPage, $html.Replace('<html lang="pt-BR">', '<html lang="pt-BR" data-local-editions="true">'))
 }
 
 $oldJavaHome = $env:JAVA_HOME
@@ -46,7 +60,7 @@ try {
     $signed = Join-Path $staging 'Verbo.apk'
 
     Invoke-BuildTool $aapt @('compile','--dir',(Join-Path $android 'res'),'-o',$resources)
-    Invoke-BuildTool $aapt @('link','-o',$unsigned,'-I',$androidJar,'--manifest',(Join-Path $android 'AndroidManifest.xml'),$resources)
+    Invoke-BuildTool $aapt @('link','-o',$unsigned,'-I',$androidJar,'--manifest',$manifestPath,$resources)
     Invoke-BuildTool $javac @('--release','8','-encoding','UTF-8','-classpath',$androidJar,'-d',$classes,(Join-Path $android 'src/com/verbo/biblia/MainActivity.java'))
     [System.IO.Compression.ZipFile]::CreateFromDirectory($classes, $code)
     Invoke-BuildTool (Join-Path $tools.FullName 'd8.bat') @('--min-api','28','--lib',$androidJar,'--output',$dex,$code)
@@ -55,6 +69,9 @@ try {
         [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, (Join-Path $dex 'classes.dex'), 'classes.dex') | Out-Null
         foreach ($file in Get-ChildItem -LiteralPath $assets -File -Recurse) {
             $assetPath = [System.IO.Path]::GetRelativePath($assets, $file.FullName).Replace('\', '/')
+            if ($PublicRelease -and $assetPath -match '^data/(?:(?:ara|arc|naa|alignment)/|(?:index|search)/(?:ara|arc|naa)\.json$)') {
+                throw "O APK de distribuição encontrou um arquivo reservado ao uso local."
+            }
             [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, "assets/$assetPath") | Out-Null
         }
     } finally {
@@ -62,8 +79,9 @@ try {
     }
     Invoke-BuildTool $zipalign @('-f','4',$unsigned,$aligned)
 
-    $keystore = Join-Path $ToolRoot 'verbo-install.p12'
-    $passFile = Join-Path $ToolRoot 'verbo-install.pass'
+    $keyName = if ($PublicRelease) { 'verbo-github' } else { 'verbo-install' }
+    $keystore = Join-Path $ToolRoot "$keyName.p12"
+    $passFile = Join-Path $ToolRoot "$keyName.pass"
     if (-not (Test-Path -LiteralPath $passFile)) {
         if (Test-Path -LiteralPath $keystore) { throw 'A senha da chave existente não foi encontrada.' }
         [System.IO.File]::WriteAllText($passFile, [Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(24)))
@@ -71,7 +89,8 @@ try {
     $env:VERBO_APK_SIGN_PASS = [System.IO.File]::ReadAllText($passFile).Trim()
     if (-not (Test-Path -LiteralPath $keystore)) {
         $keytool = Join-Path $jdk.FullName 'bin/keytool.exe'
-        Invoke-BuildTool $keytool @('-genkeypair','-keystore',$keystore,'-storetype','PKCS12','-storepass:env','VERBO_APK_SIGN_PASS','-alias','verbo','-keyalg','RSA','-keysize','3072','-validity','10000','-dname','CN=Verbo Local')
+        $certificateName = if ($PublicRelease) { 'CN=Verbo GitHub' } else { 'CN=Verbo Local' }
+        Invoke-BuildTool $keytool @('-genkeypair','-keystore',$keystore,'-storetype','PKCS12','-storepass:env','VERBO_APK_SIGN_PASS','-alias','verbo','-keyalg','RSA','-keysize','3072','-validity','10000','-dname',$certificateName)
     }
     Invoke-BuildTool $signer @('sign','--ks',$keystore,'--ks-key-alias','verbo','--ks-pass','env:VERBO_APK_SIGN_PASS','--out',$signed,$aligned)
     Invoke-BuildTool $signer @('verify','--verbose',$signed)

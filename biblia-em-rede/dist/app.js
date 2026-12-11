@@ -31,7 +31,9 @@ const selectedBook = () => bookById[notebook.passage.split('.')[0]];
 const selectedChapter = () => notebook.passage.split('.').slice(0, 2).join('.');
 const getIndex = (edition = notebook.edition) => readData(`index/${edition}`);
 const nativeApp = location.origin === 'https://appassets.androidplatform.net';
-const localReader = nativeApp || ['127.0.0.1', 'localhost'].includes(location.hostname);
+const localReader = nativeApp
+  ? document.documentElement.dataset.localEditions === 'true'
+  : ['127.0.0.1', 'localhost'].includes(location.hostname);
 const editionBooks = (index) => books.filter((book) => index[book.id]);
 const ink = createInkEditor({ mainText: $('chapter'), notify: toast, nativeApp });
 const lessons = createLessons({ getEdition: () => notebook.edition });

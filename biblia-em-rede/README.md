@@ -20,6 +20,8 @@ Use **Filtrar grafo** para combinar apostilas individuais e ligar ou desligar li
 
 ## APK e anotações
 
+Baixe [Verbo (GitHub) em Releases](https://github.com/rabellom/biblia_apostila_fundamentos/releases/latest) para Android 9 ou superior. Esse pacote inclui as edições abertas e pode ser instalado ao lado da edição local, com anotações e preferências próprias.
+
 O `Verbo.apk` é o pacote assinado para uso local no Android. O leitor, as traduções, o Strong e o grafo funcionam com os arquivos incluídos no APK. As anotações e as preferências são salvas no armazenamento do app. O app instalado e a versão do navegador têm armazenamentos próprios.
 
 Na leitura, toque no ícone da caneta para abrir a folha do capítulo. A largura inicial é calculada pela tela. Você pode escolher outra largura e travar a folha antes de escrever. O primeiro traço livre trava a folha automaticamente, preservando a largura, a fonte, os subtítulos, os números e a versão do texto usados na escrita. Ao girar a tela, a folha muda de escala e conserva as quebras de linha. Use **Mover** para rolar a folha durante as anotações.
@@ -27,6 +29,8 @@ Na leitura, toque no ícone da caneta para abrir a folha do capítulo. A largura
 Use **Marca-texto no texto** para grifar um intervalo de palavras que continua visível na leitura normal, mesmo quando muda a fonte ou o tamanho da tela. **Marca-texto livre** e os demais estilos de caneta ficam na folha travada. A opção **Só caneta** ignora toques de dedo no modo de desenho. As ferramentas que variam o traço leem a pressão quando o sistema a fornece.
 
 Para recompilar no Windows, execute `./build-apk.ps1`. A compilação usa JDK 17, Android SDK Platform 35 e Build Tools 35 em `../biblia-fontes/android-build/`. Material de assinatura fica nessa pasta. A fonte Noto Serif está incluída sob a SIL Open Font License. [Licença da fonte](https://github.com/google/fonts/blob/main/ofl/notoserif/OFL.txt)
+
+Use `./build-apk.ps1 -PublicRelease` para gerar a edição de distribuição, com pacote Android e assinatura próprios.
 
 ## Execução local
 
